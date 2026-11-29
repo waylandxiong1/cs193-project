@@ -3,9 +3,10 @@ import java.nio.file.Path;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-
+import java.time.LocalDate;
 public class Main {
     public static void main(String[] args) {
+        //glorified try catch statement
         try {
             run(args);
         } catch (InterruptedException e) {
@@ -37,25 +38,48 @@ public class Main {
         ZonedDateTime now = ZonedDateTime.now();
         ArrayList<Assignment> assignments = AssignmentReader.read(text, now.getZone());
         ArrayList<Assignment> upcoming = Upcoming.nextWeek(assignments, now);
+        printAgenda(upcoming, now.toLocalDate());
+    }
+    private static void printAgenda(ArrayList<Assignment> upcoming, LocalDate today) {
+        System.out.println("BRIGHTSPACE | Next 7 days");
 
-        System.out.println("Brightspace deadlines for the next 7 days");
         if (upcoming.isEmpty()) {
             System.out.println("No matching deadlines found.");
             return;
         }
 
-        // Print one line per assignment, earliest first.
-        DateTimeFormatter format = DateTimeFormatter.ofPattern("EEE, MMM d  h:mm a z");
+        DateTimeFormatter dayFormat = DateTimeFormatter.ofPattern("EEEE, MMM d");
+        DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("h:mm a");
+        LocalDate previousDay = null;
+
         for (Assignment assignment : upcoming) {
-            String course = assignment.getCourse();
-            if (course.isBlank()) {
-                course = "Course unspecified";
+            ZonedDateTime deadline = assignment.getDeadline();
+            LocalDate day = deadline.toLocalDate();
+            //Checks day of assignment and formats it accordingly.
+            if (!day.equals(previousDay)) {
+                String heading = day.format(dayFormat);
+
+                if (day.equals(today)) {
+                    heading += " (Today)";
+                } else if (day.equals(today.plusDays(1))) {
+                    heading += " (Tomorrow)";
+                }
+
+                System.out.println();
+                System.out.println(heading);
+                System.out.println("-".repeat(heading.length()));
+                previousDay = day;
             }
 
-            System.out.printf("%s | %s | %s%n",
-                    assignment.getDeadline().format(format),
-                    course,
-                    assignment.getTitle());
+            String course = assignment.getCourse();
+            String time = deadline.format(timeFormat);
+            String title = assignment.getTitle();
+
+            if (course.isBlank()) {
+                System.out.printf("  %8s | %s%n", time, title);
+            } else {
+                System.out.printf("  %8s | %s | %s%n", time, course, title);
+            }
         }
     }
 }
