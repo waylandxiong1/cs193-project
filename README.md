@@ -46,7 +46,7 @@ java -cp "target/classes:$(cat target/cp)" Main "/path/to/calendar.ics"
 -[x] Read calendar data
 -[x] Filter and sort deadlines
 -[x] Print the weekly overview
--[] Add some sort of better format for the calendar
+-[x] Add some sort of better format for the calendar
 ## Author
 
 Wayland Xiong
