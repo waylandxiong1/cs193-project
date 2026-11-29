@@ -16,12 +16,37 @@ The program will read my Brightspace calendar, find assignments due in the next 
 - **External tools:** Maven to manage libraries
 
 ## Setup
+Install Java 17 or newer and Maven. Open the project folder in VS Code.
+In the Ubuntu terminal, run this from the folder containing `pom.xml`:
 
+```bash
+mvn compile dependency:build-classpath -Dmdep.outputFile=target/cp
+```
 ## Usage
+Run the tracker from the project folder:
 
+```bash
+java -cp "target/classes:$(cat target/cp)" Main
+```
+
+On the first run, paste your Brightspace calendar subscription link and press
+Enter. The program saves it in `config.properties` for future runs. To change
+the link, edit `calendar.url` in that file. Keep the file off GitHub.
+
+The tracker prints timed calendar entries with “ - Due” in the title that are
+due in the next seven days. The earliest deadline appears first.
+
+To read a downloaded calendar file, add its path after `Main`:
+
+```bash
+java -cp "target/classes:$(cat target/cp)" Main "/path/to/calendar.ics"
+```
 
 ## Roadmap
-
+-[x] Read calendar data
+-[x] Filter and sort deadlines
+-[x] Print the weekly overview
+-[] Add some sort of better format for the calendar
 ## Author
 
 Wayland Xiong
