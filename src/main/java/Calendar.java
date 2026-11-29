@@ -47,7 +47,7 @@ public class Calendar {
                 return url.trim();
             }
         }
-
+        // Ask for a link if we haven't found one.
         System.out.println("First-time setup: paste your Brightspace calendar subscription link.");
         System.out.println("It will be saved on this computer for future runs.");
         System.out.print("Calendar link: ");
@@ -57,7 +57,7 @@ public class Calendar {
         if (!input.hasNextLine()) {
             throw new IOException("Run the tracker in a terminal to enter your calendar link.");
         }
-
+        // Convert webcal links to HTTPS and check the URL format.
         url = input.nextLine().trim().replaceFirst("^webcal://", "https://");
         URI uri;
         try {
@@ -69,12 +69,11 @@ public class Calendar {
         if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) {
             throw new IOException("Use the HTTPS or webcal link from your Brightspace calendar.");
         }
-
+        // Save the link so the user only has to enter it once.
         config.setProperty("calendar.url", url);
         try (var writer = Files.newBufferedWriter(file)) {
             config.store(writer, "Brightspace tracker settings");
         }
-
         return url;
     }
 }

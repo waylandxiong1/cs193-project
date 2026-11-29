@@ -4,9 +4,8 @@ public class Assignment {
     private String course;
     private ZonedDateTime deadline;
     private String link;
-
-    public Assignment(String title, String course,
-                      ZonedDateTime deadline, String link) {
+    //creates assignment class which holds basic information, using ZonedDateTime to store the time
+    public Assignment(String title, String course, ZonedDateTime deadline, String link) {
         this.title = title;
         this.course = course;
         this.deadline = deadline;
